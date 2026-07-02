@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>🗺️ Mapa do Alan – Thifani</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+    <style>
+        /* ===== ESTILOS COMPLETOS ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #1a1208;
+            padding: 10px;
+            font-family: 'Merriweather', serif;
+        }
+
+        .scroll-container {
+            max-width: 460px;
+            width: 100%;
+            background: #f5edda;
+            background-image: radial-gradient(circle at 30% 30%, #faf3e0 0%, #ece1c5 80%);
+            border: 14px double #a7865e;
+            border-radius: 40px 40px 28px 28px;
+            padding: 20px 16px 24px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.85), inset 0 0 50px rgba(160,120,70,0.25);
+            position: relative;
+        }
+
+        .scroll-container::before {
+            content: '';
+            position: absolute;
+            inset: 10px;
+            border: 2px dashed #b4946a;
+            border-radius: 32px 32px 20px 20px;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .compass {
+            position: absolute;
+            top: 6px;
+            right: 14px;
+            font-size: 2rem;
+            transform: rotate(25deg);
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        .treasure-x {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            font-size: 2.8rem;
+            color: #b22222;
+            opacity: 0.12;
+            font-weight: 700;
+            transform: rotate(-12deg);
+            font-family: 'Cinzel Decorative', cursive;
+            pointer-events: none;
+        }
+
+        .ship {
+            position: absolute;
+            bottom: 14px;
+            right: 12px;
+            font-size: 1.6rem;
+            opacity: 0.18;
+            pointer-events: none;
+        }
+
+        .map-title {
+            text-align: center;
+            font-family: 'Cinzel Decorative', cursive;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #4d3321;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 0 #dac29c;
+            margin-bottom: 2px;
+        }
+
+        .map-title .signs {
+            font-size: 1.2rem;
+            letter-spacing: 6px;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .map-title small {
+            display: block;
+            font-family: 'Merriweather', serif;
+            font-weight: 400;
+            font-size: 0.7rem;
+            color: #7a5f3e;
+            letter-spacing: 3px;
+            margin-top: 2px;
+            opacity: 0.8;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 6px 0 12px;
+            color: #b4946a;
+            font-size: 0.9rem;
+        }
+        .divider-line {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #b4946a, transparent);
+        }
+
+        .player-badge {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            background: rgba(180,148,106,0.2);
+            padding: 4px 14px;
+            border-radius: 60px;
+            margin-bottom: 12px;
+            border: 1px solid #cbb28b;
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 0.7rem;
+            color: #4d3321;
+        }
+        .player-badge span {
+            background: #4d3321;
+            color: #f7f0d9;
+            padding: 0 12px;
+            border-radius: 30px;
+            font-size: 0.6rem;
+            letter-spacing: 1px;
+        }
+
+        .progress-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(90,60,30,0.08);
+            border-radius: 60px;
+            padding: 4px 12px 4px 10px;
+            margin-bottom: 12px;
+            border: 1px solid #d4be9a;
+        }
+        .pilar-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #6b4f30;
+            font-weight: 700;
+        }
+        .progress-bar-bg {
+            flex: 1;
+            height: 5px;
+            background: #d4be9a;
+            border-radius: 20px;
+            margin: 0 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #8b6f4a;
+            border-radius: 20px;
+            transition: width 0.4s ease;
+        }
+        .question-counter {
+            font-size: 0.7rem;
+            color: #4d3321;
+            font-weight: 700;
+            background: #e9dccd;
+            padding: 2px 10px;
+            border-radius: 30px;
+        }
+
+        .question-box {
+            background: rgba(255,248,230,0.5);
+            border-radius: 24px;
+            padding: 14px 16px 18px;
+            border: 1px solid #dec9ac;
+            box-shadow: inset 0 4px 12px rgba(120,80,40,0.06);
+            margin-bottom: 12px;
+        }
+
+        .q-pilar {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #a7865e;
+            font-weight: 700;
+            border-bottom: 1px dashed #d4be9a;
+            padding-bottom: 4px;
+            margin-bottom: 10px;
+        }
+
+        .q-text {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #2d1f10;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        .q-text small {
+            display: block;
+            font-weight: 400;
+            font-size: 0.7rem;
+            color: #7a5f3e;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fcf6e8;
+            padding: 8px 12px;
+            border-radius: 40px;
+            border: 1.5px solid #e1cfb4;
+            cursor: pointer;
+            transition: all 0.12s ease;
+            touch-action: manipulation;
+        }
+        .option:active {
+            transform: scale(0.97);
+        }
+        .option.selected {
+            background: #dac29c;
+            border-color: #8b6f4a;
+            box-shadow: 0 0 0 3px rgba(139,111,74,0.2);
+        }
+        .option.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .option-letter {
+            font-family: 'Cinzel Decorative', cursive;
+            font-weight: 700;
+            color: #8b6f4a;
+            width: 22px;
+            text-align: center;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+        .option-text {
+            font-size: 0.8rem;
+            color: #2d1f10;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .btn {
+            background: #e9dccd;
+            border: 2px solid #b4946a;
+            color: #3e2c1b;
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            padding: 7px 18px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.1s;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            flex: 1;
+            min-width: 70px;
+            touch-action: manipulation;
+        }
+        .btn:active {
+            transform: scale(0.94);
+        }
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-primary {
+            background: #8b6f4a;
+            border-color: #5f4529;
+            color: #fcf6e8;
+        }
+        .btn-primary:active {
+            background: #705737;
+        }
+
+        /* ── TELA DE REVISÃO ── */
+        .review-box {
+            display: none;
+            margin-top: 8px;
+        }
+        .review-box.show {
+            display: block;
+            animation: fadeRise 0.5s ease;
+        }
+
+        @keyframes fadeRise {
+            0% { opacity: 0; transform: translateY(16px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .review-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 1.1rem;
+            color: #4d3321;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .review-item {
+            background: rgba(255,248,230,0.5);
+            border-radius: 16px;
+            padding: 12px 14px;
+            border: 1px solid #dec9ac;
+            margin-bottom: 10px;
+        }
+
+        .review-item .r-question {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #2d1f10;
+            margin-bottom: 4px;
+        }
+
+        .review-item .r-answer {
+            font-size: 0.75rem;
+            color: #6b4f30;
+            margin-bottom: 6px;
+        }
+
+        .review-item .r-input-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .review-item .r-input-area label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #4d3321;
+        }
+
+        .review-item .r-input-area input {
+            width: 50px;
+            padding: 4px 6px;
+            border: 2px solid #d4be9a;
+            border-radius: 20px;
+            font-family: 'Merriweather', serif;
+            font-size: 0.8rem;
+            text-align: center;
+            background: #fcf6e8;
+            color: #2d1f10;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .review-item .r-input-area input:focus {
+            border-color: #8b6f4a;
+            box-shadow: 0 0 0 3px rgba(139,111,74,0.15);
+        }
+
+        .review-item .r-input-area .r-status {
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 50px;
+        }
+        .review-item .r-input-area .r-status.correct {
+            color: #2d7a3e;
+        }
+        .review-item .r-input-area .r-status.wrong {
+            color: #a04040;
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .review-actions .btn {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        /* ── RESULTADO ── */
+        .result-box {
+            display: none;
+            text-align: center;
+            background: rgba(255,248,230,0.7);
+            border-radius: 32px;
+            padding: 20px 14px 24px;
+            border: 2px solid #cbb28b;
+            margin-top: 4px;
+        }
+        .result-box.show {
+            display: block;
+            animation: fadeRise 0.5s ease;
+        }
+
+        .result-emoji { font-size: 3rem; margin-bottom: 2px; }
+        .result-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 1.3rem;
+            color: #4d3321;
+        }
+        .result-sub {
+            font-size: 0.8rem;
+            color: #6b4f30;
+            margin: 4px 0 10px;
+        }
+        .result-total {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #3e2c1b;
+            background: #dac29c;
+            display: inline-block;
+            padding: 2px 24px;
+            border-radius: 60px;
+            margin: 6px 0 8px;
+            font-family: 'Cinzel Decorative', cursive;
+        }
+        .result-per-pilar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 12px;
+            text-align: left;
+            max-width: 300px;
+            margin: 10px auto;
+            font-size: 0.7rem;
+        }
+        .result-per-pilar span {
+            background: #e9dccd;
+            padding: 3px 10px;
+            border-radius: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .result-message {
+            font-style: italic;
+            color: #4d3321;
+            background: rgba(180,148,106,0.15);
+            padding: 8px 14px;
+            border-radius: 40px;
+            border-left: 4px solid #b4946a;
+            max-width: 380px;
+            margin: 8px auto 0;
+            font-size: 0.8rem;
+        }
+
+        /* ── FOTO DO RESULTADO ── */
+        .result-photo {
+            width: 120px;
+            height: 160px;
+            border-radius: 16px;
+            border: 4px double #b4946a;
+            margin: 8px auto 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            background: rgba(180,148,106,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .result-photo .placeholder {
+            font-size: 0.6rem;
+            color: #b4946a;
+            text-align: center;
+            padding: 8px;
+            font-style: italic;
+        }
+
+        /* ── BOTÃO VER RESPOSTAS ── */
+        .btn-answers {
+            background: #4d3321;
+            border-color: #2d1f10;
+            color: #fcf6e8;
+            padding: 8px 24px;
+            font-size: 0.75rem;
+            margin: 8px auto 0;
+            width: 100%;
+            max-width: 280px;
+            display: inline-block;
+        }
+        .btn-answers:active {
+            background: #2d1f10;
+        }
+
+        .btn-restart {
+            background: #4d3321;
+            border-color: #2d1f10;
+            color: #fcf6e8;
+            padding: 8px 24px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            width: 100%;
+        }
+        .btn-restart:active {
+            background: #2d1f10;
+        }
+
+        .quiz-content.hidden { display: none; }
+        .review-box.hidden { display: none; }
+
+        /* ── PÁGINA DE RESPOSTAS CORRETAS ── */
+        .answers-page {
+            display: none;
+            padding: 16px 0;
+        }
+        .answers-page.show {
+            display: block;
+            animation: fadeRise 0.5s ease;
+        }
+
+        .answers-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 1.2rem;
+            color: #4d3321;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .answers-item {
+            background: rgba(255,248,230,0.5);
+            border-radius: 16px;
+            padding: 10px 14px;
+            border: 1px solid #dec9ac;
+            margin-bottom: 8px;
+        }
+
+        .answers-item .a-q {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #2d1f10;
+        }
+
+        .answers-item .a-correct {
+            font-size: 0.75rem;
+            color: #2d7a3e;
+            margin-top: 2px;
+        }
+
+        .answers-item .a-wrong {
+            font-size: 0.75rem;
+            color: #a04040;
+            margin-top: 2px;
+        }
+
+        .answers-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .answers-actions .btn {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        /* ── BOTÃO DE PDF ── */
+        .btn-pdf {
+            background: #2d7a3e;
+            border-color: #1a5a2a;
+            color: #fcf6e8;
+        }
+        .btn-pdf:active {
+            background: #1a5a2a;
+        }
+
+        /* ── ESTILOS PARA IMPRESSÃO ── */
+        @media print {
+            body {
+                background: white !important;
+                padding: 10px !important;
+                margin: 0 !important;
+            }
+
+            .scroll-container {
+                box-shadow: none !important;
+                border-color: #ccc !important;
+                max-width: 100% !important;
+                padding: 16px !important;
+            }
+
+            .compass, .treasure-x, .ship {
+                display: none !important;
+            }
+
+            .btn, .nav-buttons, .review-actions, .answers-actions, 
+            .btn-answers, .btn-restart, #showAnswersBtn, #backToResultBtn, #printPdfBtn {
+                display: none !important;
+            }
+
+            .answers-page.show {
+                display: block !important;
+            }
+
+            .result-box.show {
+                display: block !important;
+            }
+
+            .quiz-content, .review-box {
+                display: none !important;
+            }
+
+            .scroll-container::before {
+                display: none !important;
+            }
+
+            .player-badge {
+                border-color: #ccc !important;
+            }
+
+            .progress-area, .question-box, .review-item, .answers-item {
+                border-color: #ddd !important;
+                background: #f9f6ef !important;
+            }
+
+            .result-photo {
+                border-color: #ccc !important;
+            }
+
+            .result-total {
+                background: #eee !important;
+                color: #222 !important;
+            }
+
+            .answers-page {
+                padding: 0 !important;
+            }
+
+            .answers-title {
+                font-size: 1rem !important;
+            }
+
+            .answers-item {
+                padding: 6px 10px !important;
+                margin-bottom: 4px !important;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .scroll-container { padding: 14px 10px 18px; }
+            .map-title { font-size: 1.2rem; }
+            .compass { font-size: 1.5rem; top: 4px; right: 8px; }
+            .treasure-x { font-size: 2rem; bottom: 6px; left: 6px; }
+            .ship { font-size: 1.2rem; bottom: 8px; right: 8px; }
+            .q-text { font-size: 0.9rem; }
+            .option { padding: 6px 10px; }
+            .option-text { font-size: 0.73rem; }
+            .btn { font-size: 0.65rem; padding: 5px 12px; min-width: 55px; }
+            .result-per-pilar { grid-template-columns: 1fr; }
+            .review-item .r-input-area input { width: 40px; }
+            .result-photo { width: 80px; height: 107px; }
+        }
+
+        /* ── TOAST / AVISO ── */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4d3321;
+            color: #fcf6e8;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-family: 'Merriweather', serif;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 999;
+            max-width: 90%;
+            text-align: center;
+            border: 2px solid #b4946a;
+            pointer-events: none;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Toast para feedback -->
+<div class="toast" id="toast"></div>
+
+<div class="scroll-container" id="app">
+
+    <div class="compass">🧭</div>
+    <div class="treasure-x">X</div>
+    <div class="ship">⛵</div>
+
+    <div class="map-title">
+        🗺️ Mapa do Alan
+        <span class="signs">♒ Thifani → ♑ Alan</span>
+        <small>Decifre o tesouro do coração dele</small>
+    </div>
+    <div class="divider">
+        <span class="divider-line"></span>
+        <span>✦</span>
+        <span class="divider-line"></span>
+    </div>
+
+    <div class="player-badge">
+        🏴‍☠️ Thifani <span>♒</span> → adivinha Alan <span>♑</span>
+    </div>
+
+    <div class="progress-area">
+        <span class="pilar-label" id="pilarLabel">🗣️ Comunicação</span>
+        <div class="progress-bar-bg">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="question-counter" id="questionCounter">1 / 10</span>
+    </div>
+
+    <!-- FASE 1: QUIZ -->
+    <div class="quiz-content" id="quizContent">
+        <div class="question-box">
+            <div class="q-pilar" id="qPilar">PILAR 1 – COMUNICAÇÃO</div>
+            <div class="q-text" id="qText">
+                Pergunta carregando…
+                <small id="qSub">marque a opção que você acha que é a dele</small>
+            </div>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn" id="prevBtn" disabled>◀ Anterior</button>
+            <button class="btn btn-primary" id="nextBtn">Próximo ▶</button>
+        </div>
+    </div>
+
+    <!-- FASE 2: REVISÃO E CORREÇÃO MANUAL -->
+    <div class="review-box" id="reviewBox">
+        <div class="review-title">📋 Revise suas respostas</div>
+        <div id="reviewContainer"></div>
+        <div class="review-actions">
+            <button class="btn btn-primary" id="calculateBtn">🏆 Calcular Pontos</button>
+            <button class="btn" id="backToQuizBtn">◀ Voltar</button>
+        </div>
+    </div>
+
+    <!-- FASE 3: RESULTADO -->
+    <div class="result-box" id="resultBox">
+        <div class="result-photo" id="resultPhoto"></div>
+        <div class="result-emoji" id="resultEmoji">🏆</div>
+        <div class="result-title" id="resultTitle">Tesouro Decifrado!</div>
+        <div class="result-sub" id="resultSub">Thifani, você desvendou o mapa do Alan</div>
+        <div class="result-total" id="resultTotal">0 / 10</div>
+        <div class="result-per-pilar" id="resultPerPilar"></div>
+        <div class="result-message" id="resultMessage">Mensagem final…</div>
+        <button class="btn btn-answers" id="showAnswersBtn">📖 Ver Respostas Corretas</button>
+        <button class="btn btn-restart" id="restartBtn">🗺️ Recomeçar</button>
+    </div>
+
+    <!-- FASE 4: RESPOSTAS CORRETAS -->
+    <div class="answers-page" id="answersPage">
+        <div class="answers-title">📖 Respostas Corretas</div>
+        <div id="answersContainer"></div>
+        <div class="answers-actions">
+            <button class="btn btn-pdf" id="printPdfBtn">📄 Salvar PDF</button>
+            <button class="btn" id="backToResultBtn">◀ Voltar</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    (function() {
+        // --------------------------------------------------------------
+        // 10 PERGUNTAS SOBRE O ALAN
+        // --------------------------------------------------------------
+        const questions = [
+            {
+                pilar: 'Comunicação & Expressão',
+                icon: '🗣️',
+                text: 'Quando Alan está sobrecarregado, o que ele mais precisa ouvir é…',
+                sub: 'O que você acha que ele escolheria?',
+                options: [
+                    '"Pode contar comigo, não precisa resolver tudo sozinho."',
+                    '"Eu confio no seu taco e no seu tempo."',
+                    '"Vamos por partes, com calma."',
+                    '"Você não precisa ser perfeito o tempo todo."'
+                ]
+            },
+            {
+                pilar: 'Comunicação & Expressão',
+                icon: '🗣️',
+                text: 'O que faz Alan desistir de tentar se explicar?',
+                sub: 'O que você acha que ele escolheria?',
+                options: [
+                    'Ver que a pessoa já se irritou e não quer ouvir.',
+                    'Sentir que estou sendo julgado moralmente.',
+                    'Perceber que a pessoa quer ter razão, e não me entender.',
+                    'Quando a conversa fica muito bagunçada e sem lógica.'
+                ]
+            },
+            {
+                pilar: 'Comunicação & Expressão',
+                icon: '🗣️',
+                text: 'Como Alan prefere que tragam um incômodo a ele?',
+                sub: 'O que você acha que ele escolheria?',
+                options: [
+                    'Direto, mas com tom de quem quer somar.',
+                    'Com dados, fatos e sem rodeios.',
+                    'Com um toque de humor para aliviar.',
+                    'Em um ambiente calmo, sem pressa.'
+                ]
+            },
+            {
+                pilar: 'Comunicação & Expressão',
+                icon: '🗣️',
+                text: 'Quando Alan está feliz, como ele expressa isso?',
+                sub: 'O que você acha que ele escolheria?',
+                options: [
+                    'Faz algo prático pela pessoa que o fez feliz.',
+                    'Conta com detalhes, mas sem muito alarde.',
+                    'Demonstra com gestos silenciosos e presença.',
+                    'Diz "estou feliz" de forma simples e direta.'
+                ]
+            },
+            {
+                pilar: 'Comunicação & Expressão',
+                icon: '🗣️',
+                text: 'O que faz Alan sentir que não está sendo ouvido de verdade?',
+                sub: 'O que você acha que ele escolheria?',
+                options: [
+                    'A pessoa interromper antes de eu terminar.',
+                    'Receber respostas emocionais quando estou sendo lógico.',
+                    'A pessoa não fazer perguntas sobre o que eu disse.',
+                    'Sentir que a pessoa já tem uma opinião formada.'
+                ]
+            },
+            {
+                pilar: 'Comunicação & Expressão',
+                icon: '🗣️',
+                text: 'Como Alan prefere receber uma crítica construtiva?',
+                sub: 'O que você acha que ele escolheria?',
+                options: [
+                    'Com dados e exemplos objetivos.',
+                    'Em particular, sem plateia.',
+                    'Acompanhada de uma solução prática.',
+                    'De forma direta, sem enrolação.'
+                ]
+            },
+            {
+                pilar: 'Comunicação & Expressão',
+                icon: '🗣️',
+                text: 'Quando Alan está confuso sobre o que sente, o que mais ajuda ele?',
+                sub: 'O que você acha que ele escolheria?',
+                options: [
+                    'Processar sozinho em silêncio.',
+                    'Escrever ou organizar os pensamentos no papel.',
+                    'Conversar com alguém que não o pressiona.',
+                    'Fazer alguma atividade prática para clarear a mente.'
+                ]
+            },
+            {
+                pilar: 'Comunicação & Expressão',
+                icon: '🗣️',
+                text: 'O que mais cansa Alan em uma conversa longa?',
+                sub: 'O que você acha que ele escolheria?',
+                options: [
+                    'Quando a pessoa fala sem chegar a lugar nenhum.',
+                    'Ter que explicar coisas óbvias repetidamente.',
+                    'Quando a conversa fica muito emocional e confusa.',
+                    'A pessoa não respeitar meu tempo de resposta.'
+                ]
+            },
+            {
+                pilar: 'Comunicação & Expressão',
+                icon: '🗣️',
+                text: 'A forma preferida de Alan de receber afeto verbal é…',
+                sub: 'O que você acha que ele escolheria?',
+                options: [
+                    'Reconhecimento pelo meu esforço e dedicação.',
+                    'Palavras que mostram confiança no meu potencial.',
+                    'Elogios à minha lealdade e constância.',
+                    'Frases curtas, mas que mostram que fui notado.'
+                ]
+            },
+            {
+                pilar: 'Comunicação & Expressão',
+                icon: '🗣️',
+                text: 'Quando Alan sente que magoou alguém com palavras, ele…',
+                sub: 'O que você acha que ele escolheria?',
+                options: [
+                    'Explica sua intenção e depois pede desculpas.',
+                    'Fica quieto, pensa e depois volta para conversar.',
+                    'Demonstra com ações que reconhece o erro.',
+                    'Pede desculpas de forma direta e objetiva.'
+                ]
+            }
+        ];
+
+        // --------------------------------------------------------------
+        // FOTOS POR CLASSIFICAÇÃO
+        // ──── SUBSTITUA OS URLs PELAS SUAS FOTOS ────
+        // --------------------------------------------------------------
+        const photos = {
+            '🏆': 'foto-ouro.jpg',
+            '⭐': 'foto-prata.jpg',
+            '🧭': 'foto-bronze.jpg',
+            '⚓': 'foto-areia.jpg',
+            '🌊': 'foto-mar.jpg'
+        };
+
+        const photoPlaceholder = `
+            <div class="placeholder">
+                🖼️<br/>
+                <span style="font-size:0.5rem;">Insira a foto</span>
+            </div>
+        `;
+
+        function getPhoto(emoji) {
+            const src = photos[emoji] || '';
+            if (src) {
+                return `<img src="${src}" alt="Foto do resultado" />`;
+            }
+            return photoPlaceholder;
+        }
+
+        // --------------------------------------------------------------
+        // ESTADO
+        // --------------------------------------------------------------
+        const total = questions.length;
+        let current = 0;
+        let selectedOption = new Array(total).fill(null);
+        let userCorrections = new Array(total).fill('');
+        let score = 0;
+
+        // --------------------------------------------------------------
+        // DOM
+        // --------------------------------------------------------------
+        const quizContent = document.getElementById('quizContent');
+        const reviewBox = document.getElementById('reviewBox');
+        const resultBox = document.getElementById('resultBox');
+        const answersPage = document.getElementById('answersPage');
+
+        const pilarLabel = document.getElementById('pilarLabel');
+        const progressFill = document.getElementById('progressFill');
+        const questionCounter = document.getElementById('questionCounter');
+
+        const qPilar = document.getElementById('qPilar');
+        const qText = document.getElementById('qText');
+        const qSub = document.getElementById('qSub');
+        const optionsContainer = document.getElementById('optionsContainer');
+
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+
+        const reviewContainer = document.getElementById('reviewContainer');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const backToQuizBtn = document.getElementById('backToQuizBtn');
+
+        const answersContainer = document.getElementById('answersContainer');
+        const showAnswersBtn = document.getElementById('showAnswersBtn');
+        const backToResultBtn = document.getElementById('backToResultBtn');
+        const printPdfBtn = document.getElementById('printPdfBtn');
+
+        const resultPhoto = document.getElementById('resultPhoto');
+        const resultEmoji = document.getElementById('resultEmoji');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultSub = document.getElementById('resultSub');
+        const resultTotal = document.getElementById('resultTotal');
+        const resultPerPilar = document.getElementById('resultPerPilar');
+        const resultMessage = document.getElementById('resultMessage');
+
+        const toast = document.getElementById('toast');
+
+        // --------------------------------------------------------------
+        // TOAST
+        // --------------------------------------------------------------
+        function showToast(msg, duration = 2500) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+
+        // --------------------------------------------------------------
+        // RENDER QUIZ
+        // --------------------------------------------------------------
+        function renderQuestion(index) {
+            const q = questions[index];
+            if (!q) return;
+
+            pilarLabel.textContent = `${q.icon} ${q.pilar}`;
+            const progress = (index / total) * 100;
+            progressFill.style.width = Math.min(progress, 100) + '%';
+            questionCounter.textContent = `${index + 1} / ${total}`;
+
+            qPilar.textContent = `${q.icon} ${q.pilar.toUpperCase()}`;
+            qText.innerHTML = q.text;
+            qSub.textContent = q.sub;
+
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                if (selectedOption[index] === i) div.classList.add('selected');
+
+                div.innerHTML = `
+                    <span class="option-letter">${letters[i]}</span>
+                    <span class="option-text">${opt}</span>
+                `;
+
+                div.addEventListener('click', () => {
+                    selectedOption[index] = i;
+                    renderQuestion(current);
+                });
+
+                optionsContainer.appendChild(div);
+            });
+
+            prevBtn.disabled = (index === 0);
+            nextBtn.textContent = (index === total - 1) ? '📋 Revisar' : 'Próximo ▶';
+        }
+
+        function goTo(index) {
+            if (index < 0 || index >= total) return;
+            current = index;
+            renderQuestion(current);
+        }
+
+        // --------------------------------------------------------------
+        // REVISÃO
+        // --------------------------------------------------------------
+        function goToReview() {
+            const allAnswered = selectedOption.every(opt => opt !== null);
+            if (!allAnswered) {
+                showToast('⚓ Responda todas as perguntas antes de revisar!');
+                return;
+            }
+
+            quizContent.classList.add('hidden');
+            reviewBox.classList.add('show');
+            renderReview();
+        }
+
+        function renderReview() {
+            reviewContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            questions.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.className = 'review-item';
+
+                const selectedIdx = selectedOption[index];
+                const selectedText = selectedIdx !== null ? q.options[selectedIdx] : 'Não respondida';
+
+                div.innerHTML = `
+                    <div class="r-question">${index + 1}. ${q.text}</div>
+                    <div class="r-answer">Sua escolha: <strong>${letters[selectedIdx]} – ${selectedText}</strong></div>
+                    <div class="r-input-area">
+                        <label>Resposta correta:</label>
+                        <input type="text" id="correction_${index}" maxlength="1" 
+                               value="${userCorrections[index] || ''}" 
+                               placeholder="A-D" />
+                        <span class="r-status" id="status_${index}">⏳</span>
+                    </div>
+                `;
+
+                reviewContainer.appendChild(div);
+
+                const input = div.querySelector(`#correction_${index}`);
+                input.addEventListener('input', function() {
+                    const val = this.value.toUpperCase().trim();
+                    if (['A', 'B', 'C', 'D'].includes(val)) {
+                        userCorrections[index] = val;
+                        this.value = val;
+                    } else if (val === '') {
+                        userCorrections[index] = '';
+                    } else {
+                        this.value = userCorrections[index] || '';
+                    }
+                    updateStatus(index);
+                });
+
+                updateStatus(index);
+            });
+        }
+
+        function updateStatus(index) {
+            const statusEl = document.getElementById(`status_${index}`);
+            if (!statusEl) return;
+
+            const correction = userCorrections[index];
+            const selectedIdx = selectedOption[index];
+
+            if (!correction || !['A', 'B', 'C', 'D'].includes(correction)) {
+                statusEl.textContent = '⏳';
+                statusEl.className = 'r-status';
+                return;
+            }
+
+            const correctIdx = correction.charCodeAt(0) - 65;
+            const isCorrect = (selectedIdx === correctIdx);
+
+            if (isCorrect) {
+                statusEl.textContent = '✅ Correto';
+                statusEl.className = 'r-status correct';
+            } else {
+                statusEl.textContent = '❌ Incorreto';
+                statusEl.className = 'r-status wrong';
+            }
+        }
+
+        // --------------------------------------------------------------
+        // CALCULAR
+        // --------------------------------------------------------------
+        function calculateScore() {
+            const allFilled = userCorrections.every(c => ['A', 'B', 'C', 'D'].includes(c));
+            if (!allFilled) {
+                showToast('⚓ Preencha a resposta correta (A, B, C ou D) para todas as perguntas!');
+                return;
+            }
+
+            score = 0;
+            questions.forEach((q, index) => {
+                const correction = userCorrections[index];
+                const correctIdx = correction.charCodeAt(0) - 65;
+                const selectedIdx = selectedOption[index];
+                if (selectedIdx === correctIdx) score++;
+            });
+
+            showResult();
+        }
+
+        // --------------------------------------------------------------
+        // RESULTADO
+        // --------------------------------------------------------------
+        function showResult() {
+            reviewBox.classList.remove('show');
+            resultBox.classList.add('show');
+
+            let emoji, msg, title, sub;
+            if (score >= 9) { 
+                emoji = '🏆'; 
+                msg = 'Thifani, você é uma verdadeira cartógrafa! Conhece Alan como ninguém.';
+                title = 'Tesouro de Ouro!';
+                sub = 'Você desvendou cada canto do coração dele';
+            }
+            else if (score >= 7) { 
+                emoji = '⭐'; 
+                msg = 'Ótimo mapa! Alguns detalhes ainda podem ser explorados.';
+                title = 'Tesouro de Prata!';
+                sub = 'Quase um mapa completo, continue navegando';
+            }
+            else if (score >= 5) { 
+                emoji = '🧭'; 
+                msg = 'Boa jornada! Vale aprofundar a conversa sobre alguns pontos.';
+                title = 'Tesouro de Bronze!';
+                sub = 'Você tem um bom senso de direção';
+            }
+            else if (score >= 3) { 
+                emoji = '⚓'; 
+                msg = 'Ainda há muito o que descobrir. Que tal uma conversa sincera?';
+                title = 'Ilha em Exploração';
+                sub = 'Continue navegando, há tesouros a serem encontrados';
+            }
+            else { 
+                emoji = '🌊'; 
+                msg = 'Todo mapa começa com um primeiro traço. Recomecem com calma e curiosidade.';
+                title = 'Mar Desconhecido';
+                sub = 'Uma nova jornada está apenas começando';
+            }
+
+            resultPhoto.innerHTML = getPhoto(emoji);
+            resultEmoji.textContent = emoji;
+            resultTitle.textContent = title;
+            resultSub.textContent = sub;
+            resultTotal.textContent = `${score} / ${total}`;
+            resultMessage.textContent = msg;
+
+            const container = document.getElementById('resultPerPilar');
+            container.innerHTML = '';
+            const span = document.createElement('span');
+            span.innerHTML = `<span>🗣️ Comunicação</span> <span>${score} / ${total}</span>`;
+            container.appendChild(span);
+        }
+
+        // --------------------------------------------------------------
+        // RESPOSTAS CORRETAS
+        // --------------------------------------------------------------
+        function showAnswers() {
+            resultBox.classList.remove('show');
+            answersPage.classList.add('show');
+
+            answersContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            questions.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.className = 'answers-item';
+
+                const selectedIdx = selectedOption[index];
+                const correction = userCorrections[index];
+                const correctIdx = correction ? correction.charCodeAt(0) - 65 : -1;
+                const isCorrect = (selectedIdx === correctIdx);
+
+                const selectedText = selectedIdx !== null ? q.options[selectedIdx] : 'Não respondida';
+                const correctText = correction ? q.options[correctIdx] : 'Não informado';
+
+                div.innerHTML = `
+                    <div class="a-q">${index + 1}. ${q.text}</div>
+                    <div class="${isCorrect ? 'a-correct' : 'a-wrong'}">
+                        Sua resposta: ${selectedText}
+                    </div>
+                    <div class="a-correct">
+                        ✅ Resposta correta: ${correctText}
+                    </div>
+                    <div style="font-size:0.65rem; color:#8b6f4a; margin-top:2px;">
+                        Pilar: ${q.pilar}
+                    </div>
+                `;
+
+                answersContainer.appendChild(div);
+            });
+        }
+
+        // --------------------------------------------------------------
+        // SALVAR PDF - VERSÃO OTIMIZADA PARA CELULAR
+        // --------------------------------------------------------------
+        function savePdf() {
+            // 1. Tenta usar a API de impressão nativa (funciona em todos os navegadores)
+            // 2. No celular, o usuário escolhe "Salvar como PDF" nas opções de impressão
+            
+            // Pequeno feedback visual
+            showToast('📄 Preparando PDF... Abrindo opções de impressão', 2000);
+
+            // Aguarda um momento para o toast aparecer e chama a impressão
+            setTimeout(() => {
+                window.print();
+            }, 600);
+        }
+
+        // --------------------------------------------------------------
+        // VOLTAR
+        // --------------------------------------------------------------
+        function backToResult() {
+            answersPage.classList.remove('show');
+            resultBox.classList.add('show');
+        }
+
+        function backToQuiz() {
+            reviewBox.classList.remove('show');
+            quizContent.classList.remove('hidden');
+            current = 0;
+            renderQuestion(0);
+        }
+
+        function restart() {
+            window.location.href = 'index.html'
+            selectedOption = new Array(total).fill(null);
+            userCorrections = new Array(total).fill('');
+            score = 0;
+            current = 0;
+            resultBox.classList.remove('show');
+            answersPage.classList.remove('show');
+            reviewBox.classList.remove('show');
+            quizContent.classList.remove('hidden');
+            renderQuestion(0);
+        }
+
+        // --------------------------------------------------------------
+        // EVENTOS
+        // --------------------------------------------------------------
+        prevBtn.addEventListener('click', () => {
+            if (current > 0) goTo(current - 1);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (current === total - 1) {
+                goToReview();
+            } else {
+                goTo(current + 1);
+            }
+        });
+
+        calculateBtn.addEventListener('click', calculateScore);
+        backToQuizBtn.addEventListener('click', backToQuiz);
+        restartBtn.addEventListener('click', restart);
+
+        showAnswersBtn.addEventListener('click', showAnswers);
+        backToResultBtn.addEventListener('click', backToResult);
+        printPdfBtn.addEventListener('click', savePdf);
+
+        // --------------------------------------------------------------
+        // INICIALIZA
+        // --------------------------------------------------------------
+        renderQuestion(0);
+
+        // Detecta se está no celular para mostrar dica
+        if (/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+            console.log('📱 Modo celular detectado. Ao salvar PDF, escolha "Salvar como PDF" nas opções de impressão.');
+        }
+    })();
+</script>
+
+</body>
+</html>
